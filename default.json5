@@ -8,6 +8,7 @@
     "config:best-practices",
     "helpers:pinGitHubActionDigestsToSemver", // immutable vX.Y.Z comments (floating # vX breaks zizmor online audits between runs)
     "customManagers:githubActionsVersions",
+    "customManagers:biomeVersions", // bumps a hosted biome.json $schema URL with @biomejs/biome; a local path is ignored
     "security:minimumReleaseAgeNpm", // npm releases wait 3 days (unpublish window, hijacked releases)
     "schedule:weekly",
     ":automergeMinor",
