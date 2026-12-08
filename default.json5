@@ -100,6 +100,18 @@
       addLabels: ["automerge"],
     },
     {
+      description: "HashiCorp releases wait 7 days: a hijacked release is usually caught within days",
+      matchPackageNames: ["hashicorp/**", "docker.io/hashicorp/**"],
+      minimumReleaseAge: "7 days",
+    },
+    {
+      // Aikido, 2026-12-07: release signing keys stolen on 2026-12-05. Delete this rule once
+      // HashiCorp confirms remediation. Also suppresses security-update PRs for these packages.
+      description: "Temporary freeze: no HashiCorp updates",
+      matchPackageNames: ["hashicorp/**", "docker.io/hashicorp/**"],
+      enabled: false,
+    },
+    {
       // Last, so it beats the automerge and groups above: 0.x minors may break (semver)
       description: "0.x: minor may break, own PR, review by hand",
       matchUpdateTypes: ["minor"],
