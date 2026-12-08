@@ -30,7 +30,10 @@ The path after `//` is required: an unnamed preset only resolves to
   (`optionalDependencies` and `peerDependencies` are not). Docker patch / minor, digests and
   GitHub Actions each get one group. Go and Python have their own presets (below).
 - 0.x minors get their own PR and are not automerged (a minor may break).
-- npm releases wait 3 days (`security:minimumReleaseAgeNpm`).
+- npm releases wait 3 days (`security:minimumReleaseAgeNpm`). Packages under `hashicorp/` (Terraform
+  providers, GitHub Actions, Docker images) wait 7 days.
+- HashiCorp updates are frozen until HashiCorp confirms remediation of the 2026-12-05 release-key
+  theft. Remove the "Temporary freeze" rule in `default.json5` then.
 - Security fixes (Dependabot alerts and OSV) come at any time, after one day, never automerged,
   labelled `security`. A release without a publication timestamp (many Docker tags on GHCR, Quay
   or ECR) is not delayed.
