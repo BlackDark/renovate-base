@@ -85,6 +85,11 @@
       groupSlug: "github-actions-non-major",
     },
     {
+      description: "engines ranges stay ranges: :pinVersions would turn >=22.19 into one exact Node version",
+      matchDepTypes: ["engines"],
+      rangeStrategy: "auto",
+    },
+    {
       matchUpdateTypes: ["patch", "pin", "digest"],
       addLabels: ["automerge"],
     },

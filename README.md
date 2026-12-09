@@ -30,6 +30,9 @@ The path after `//` is required: a bare preset name resolves only to
 - npm: `devDependencies` and `dependencies` non-major updates are grouped separately
   (`optionalDependencies` and `peerDependencies` are not). Docker patch / minor, digests and
   GitHub Actions each get one group. Go and Python have their own presets (below).
+- `engines` ranges (for example `>=22.19`) stay ranges in repos that extend `:pinVersions`
+  (`rangeStrategy: "auto"` overrides its `pin`). A range changes only when a new version falls
+  outside it, and a compound range such as `^20 || ^22` is widened, not replaced.
 - 0.x minors get their own PR and are not automerged (a minor may break).
 - npm releases wait 3 days (`security:minimumReleaseAgeNpm`). Packages under `hashicorp/` (Terraform
   providers, GitHub Actions, Docker images) wait 7 days.
