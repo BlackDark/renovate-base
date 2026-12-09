@@ -1,76 +1,38 @@
-# Agent notes — renovate-base
+# Agent notes: renovate-base
 
-Presets in this repo are shared across projects. Prefer extending them over
-copying rules. Validate local configs with `renovate-config-validator --strict`
-(see `.github/workflows/validate-renovate-config.yml`) before merging.
+Presets here are shared across projects. Extend them from a repo instead of copying rules.
+Validate changes with `renovate-config-validator --strict` (CI runs it in
+`.github/workflows/validate-renovate-config.yml`).
 
-The `main` ruleset requires the workflow job named `check`. Do **not** put
-`paths:` filters on the `pull_request` trigger of that workflow: GitHub skips
-the whole workflow, `check` never reports, and merges stall.
-
-Instead, always start the workflow on PRs, detect `*.json5` / workflow changes
-with pinned `dorny/paths-filter` in a cheap `changes` job, run the Renovate
-validator only when needed, and let `check` aggregate (`skipped` validate =
-green; `failure`/`cancelled` = red).
+The `main` ruleset requires the job `check`. Do not add a `paths:` filter to the `pull_request`
+trigger of that workflow: a filtered-out workflow never reports `check` and merges stall. The workflow
+always starts, a cheap `changes` job detects `*.json5` and workflow edits with `dorny/paths-filter`,
+and `check` aggregates: skipped `validate` is green, `failure` or `cancelled` is red.
 
 ## Extending
 
-```json5
-{
-  extends: [
-    "github>blackdark/renovate-base//default.json5",
-    "github>blackdark/renovate-base//go.json5", // Go repos only
-  ],
-}
-```
+Extend with the full path (for example `//default.json5`, `//go.json5`). A bare `github>blackdark/renovate-base`
+resolves only `default.json` / `renovate.json`, so Renovate stops the repo.
 
-- Always use the `//default.json5` (or `//go.json5`) path. A bare
-  `github>blackdark/renovate-base` only resolves `default.json` /
-  `renovate.json`, not `default.json5`, and Renovate stops the repo.
-- `default.json5` is language-agnostic. `go.json5` and `rust.json5` are opt-in.
+`default.json5` is language-agnostic; `go.json5`, `python.json5` and `rust.json5` are opt-in.
 
-## Go preset (`go.json5`) — pitfalls
+## Go preset pitfalls
 
-### Unknown packageRules keys abort the whole repo
-
-Renovate treats unknown `packageRules` fields as a config error and will not
-process the repository. There is **no** `matchGroupNames`. To add automerge (or
-anything else) on top of the `go toolchain` group, rematch the same deps the
-preset uses (`matchManagers` + `matchDepNames` / `matchPackageNames`), or use
-`matchJsonata` (e.g. `groupName = 'go toolchain'`). Do not invent matchers.
-
-### `matchDepNames` vs `matchPackageNames` (Renovate 38+)
-
-`matchPackageNames` no longer falls back to `depName`. mise's short pin
-`go = "…"` has `depName=go` / `packageName=golang/go`. Matching only
-`matchPackageNames: ["go"]` misses it and the update falls into a catch-all
-group while `go.mod` stays behind.
-
-### Explicit mise backends keep the prefix
-
-`[tools] "core:go" = "…"` extracts as `depName=core:go`, not `go`. The preset
-lists `go`, `core:go`, `asdf:golang`, `vfox:go`. Note **asdf** names the tool
-`golang` (`asdf:golang`), not `asdf:go`.
-
-### Catch-all groups must exclude the same names
-
-If a later rule groups “all patches”, exclude every go-toolchain depName and
-the golang image packageNames (`!go`, `!core:go`, `!asdf:golang`, `!vfox:go`,
-`!golang`, `!docker.io/library/golang`), or the last matching `groupName` wins
-and undoes the preset.
-
-### Traefik Yaegi plugins
-
-`go.json5` is fine for ordinary Go binaries. For a Yaegi plugin module:
-
-- Cap the plugin `go` / `toolchain` directive with repo-local
-  `allowedVersions` tied to the Traefik line you e2e against.
-- `go.json5` also groups `golang` Docker images into `go toolchain`. If a
-  sidecar Dockerfile (e.g. ext_authz) should move independently of the plugin
-  `go.mod`, override those images back into your docker patch/minor groups in
-  a later `packageRules` entry.
-
-### What the preset does *not* enforce
-
-Grouping updates does not keep `.mise.toml` and `go.mod` equal. Repos that pin
-both should keep a small equality test (travo's `TestGoVersionPinsAgree`).
+- packageRules keys: Renovate aborts the whole repo on an unknown key. `matchGroupNames` does not
+  exist. To add settings on top of the `go toolchain` group, rematch the preset's deps
+  (`matchManagers` plus `matchDepNames` / `matchPackageNames`) or use `matchJsonata`
+  (`groupName = 'go toolchain'`).
+- mise depNames: `matchPackageNames` does not fall back to `depName` (Renovate 38+). mise's
+  `go = "…"` has `depName=go` and `packageName=golang/go`, so match it with `matchDepNames`.
+  Explicit backends keep their prefix: `"core:go"` is `core:go`, and asdf names the tool
+  `asdf:golang`. The preset lists `go`, `core:go`, `asdf:golang`, `vfox:go`.
+- Catch-all groups: a later "all patches" rule must exclude those four depNames
+  (`matchDepNames`) and the `golang` / `docker.io/library/golang` image packageNames
+  (`matchPackageNames`). The last matching `groupName` wins and
+  would undo the preset.
+- Traefik Yaegi plugins: cap the plugin module's `go` / `toolchain` with a repo-local
+  `allowedVersions` tied to the Traefik line the e2e tests run against. The preset groups `golang`
+  images into `go toolchain`; a sidecar Dockerfile (for example ext_authz) that should move on its
+  own is overridden back into the docker patch/minor groups by a later `packageRules` entry.
+- mise/go.mod equality: grouping updates does not keep `.mise.toml` and `go.mod` equal. Repos
+  that pin both keep a small equality test (travo's `TestGoVersionPinsAgree`).

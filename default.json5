@@ -1,15 +1,12 @@
 {
   $schema: "https://docs.renovatebot.com/renovate-schema.json",
-  // Go repos: also extend github>blackdark/renovate-base//go.json5 — see
-  // that file. Default here stays language-agnostic; Go's go.mod directive,
-  // mise go, and golang Docker images otherwise drift (Renovate skips the
-  // go directive by default; matchPackageNames does not match mise's go).
+  // Language-agnostic. Go, Python and Rust repos also extend their own preset (README).
   extends: [
     "config:best-practices",
-    "helpers:pinGitHubActionDigestsToSemver", // immutable vX.Y.Z comments (floating # vX breaks zizmor online audits between runs)
+    "helpers:pinGitHubActionDigestsToSemver", // floating `# vX` comments fail zizmor online audits
     "customManagers:githubActionsVersions",
-    "customManagers:biomeVersions", // bumps a hosted biome.json $schema URL with @biomejs/biome; a local path is ignored
-    "security:minimumReleaseAgeNpm", // npm releases wait 3 days (unpublish window, hijacked releases)
+    "customManagers:biomeVersions", // hosted biome.json $schema URL only; a local path is ignored
+    "security:minimumReleaseAgeNpm", // unpublish window, hijacked releases
     "schedule:weekly",
     ":automergeMinor",
     ":automergeDigest",
@@ -17,9 +14,8 @@
     ":prHourlyLimitNone",
   ],
   timezone: "Europe/Berlin",
-  // Fewer rebases, fewer CI runs: with the no-limit PR presets each merge to main would otherwise
-  // rebase every open PR. Repos whose ruleset requires branches to be up to date must override this
-  // with "behind-base-branch", or automerge stalls once a PR falls behind main (see README).
+  // Without it, each merge to main rebases every open PR (no PR limits). Repos that require
+  // up-to-date branches override with "behind-base-branch" (README).
   rebaseWhen: "conflicted",
   lockFileMaintenance: {
     enabled: true,
@@ -32,17 +28,18 @@
     enabled: true,
     labels: ["dependencies", "security"],
     schedule: ["at any time"],
-    // One day, not at once: pnpm 12 refuses packages younger than a day. Set here because
-    // Renovate appends these rules after packageRules.
+    // pnpm 12 refuses packages younger than a day. Set here because Renovate appends these
+    // rules after packageRules.
     minimumReleaseAge: "1 day",
-    // Docker tags and other datasources without release dates must not wait forever
+    // Docker tags and other datasources without release dates must not wait forever.
     minimumReleaseAgeBehaviour: "timestamp-optional",
     automerge: false,
-    // force replaces rather than merges, so this clears the label the rules above add
+    // Applied through `force`, which replaces rather than merges: this clears the automerge
+    // label that the packageRules below add.
     addLabels: [],
   },
   labels: ["dependencies"],
-  // Every repo uses Conventional Commits; do not rely on autodetection.
+  // Autodetection is unreliable; every repo uses Conventional Commits.
   semanticCommits: "enabled",
   packageRules: [
     {
@@ -79,10 +76,8 @@
       groupSlug: "all-digests",
     },
     {
-      // After the digest catch-all so action digests stay in this group.
-      // Restrict to action/workflow depTypes: github-actions also extracts
-      // container/service/docker images from workflows — those stay in the
-      // docker/digest groups above.
+      // After the digest catch-all so action digests land here. github-actions also extracts
+      // container, service and docker images, which stay in the docker and digest groups above.
       matchManagers: ["github-actions"],
       matchDepTypes: ["action", "workflow"],
       matchUpdateTypes: ["minor", "patch", "digest"],
@@ -90,11 +85,11 @@
       groupSlug: "github-actions-non-major",
     },
     {
-      // addLabels merges across rules, so a later rule cannot clear it: 0.x is excluded here
       matchUpdateTypes: ["patch", "pin", "digest"],
       addLabels: ["automerge"],
     },
     {
+      // addLabels merges across rules, so a later rule cannot clear it: exclude 0.x here.
       matchUpdateTypes: ["minor"],
       matchCurrentVersion: "!/^v?0\\./",
       addLabels: ["automerge"],
@@ -105,14 +100,14 @@
       minimumReleaseAge: "7 days",
     },
     {
-      // Aikido, 2026-12-07: release signing keys stolen on 2026-12-05. Delete this rule once
-      // HashiCorp confirms remediation. Also suppresses security-update PRs for these packages.
+      // Aikido, 2026-12-07: release signing keys stolen 2026-12-05. Delete once HashiCorp confirms
+      // remediation. Also suppresses security-update PRs for these packages.
       description: "Temporary freeze: no HashiCorp updates",
       matchPackageNames: ["hashicorp/**", "docker.io/hashicorp/**"],
       enabled: false,
     },
     {
-      // Last, so it beats the automerge and groups above: 0.x minors may break (semver)
+      // Last, so it beats the automerge and groups above.
       description: "0.x: minor may break, own PR, review by hand",
       matchUpdateTypes: ["minor"],
       matchCurrentVersion: "/^v?0\\./",
