@@ -34,7 +34,10 @@
   // sees — if you want that capped to the Traefik line you e2e against,
   // add allowedVersions on matchDepNames ["go","toolchain"] in the repo
   // config. Do not assume the Dockerfile builder must match Traefik.
-  postUpdateOptions: ["gomodTidy"],
+  // Implies gomodTidy. Also tidies every go.mod that references the updated module through a
+  // local `replace`, which plain gomodTidy leaves stale (gatepost#67). Needs Go 1.20 or later;
+  // do not combine it with gomodMassage. A repo's own postUpdateOptions merge with this list.
+  postUpdateOptions: ["gomodTidyAll"],
   packageRules: [
     {
       description: "Bump go.mod go directive (Renovate leaves it alone by default)",
