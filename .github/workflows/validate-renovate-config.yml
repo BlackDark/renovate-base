@@ -1,10 +1,7 @@
 name: validate-renovate-config
 
 on:
-  # No workflow-level path filters on pull_request: those skip the whole
-  # workflow, so the ruleset-required job `check` never reports and merges
-  # stall. Detect renovate-config paths with dorny/paths-filter instead and
-  # only then pull the Renovate image / run the validator.
+  # No path filters here: a skipped workflow never reports the required `check` (AGENTS.md).
   pull_request:
   push:
     branches: [main]
@@ -17,7 +14,7 @@ jobs:
     timeout-minutes: 2
     permissions:
       contents: read
-      # paths-filter reads the PR file list via the API on pull_request.
+      # paths-filter reads the PR file list through the API.
       pull-requests: read
     outputs:
       renovate: ${{ steps.filter.outputs.renovate }}
@@ -61,7 +58,7 @@ jobs:
           renovate-config-validator --strict --no-global ${files}
 
   check:
-    # Always report: skipped `validate` is fine (docs-only); failure/cancel is not.
+    # Required status check: stays green when `validate` is skipped on docs-only changes.
     if: always()
     needs: [changes, validate]
     runs-on: ubuntu-latest

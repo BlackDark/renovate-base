@@ -1,15 +1,8 @@
 {
   $schema: "https://docs.renovatebot.com/renovate-schema.json",
-  // Opt-in preset for Python repos using pyproject.toml (uv, pdm, hatch, poetry's PEP 621 mode).
-  // Extend alongside default.json5:
-  //   extends: [
-  //     "github>blackdark/renovate-base//default.json5",
-  //     "github>blackdark/renovate-base//python.json5",
-  //   ]
-  //
-  // default.json5 splits dev/non-dev by the npm depTypes "dependencies" / "devDependencies".
-  // The pep621 manager (which also handles uv) names them differently, so nothing was grouped.
-  // Rules sit after default.json5's, so they must exclude 0.x themselves (own PR, no automerge there).
+  // Opt-in preset for pyproject.toml repos (uv, pdm, hatch, poetry's PEP 621 mode).
+  // default.json5 groups by npm depTypes; the pep621 manager names them differently.
+  // These rules come after default.json5's, so they exclude 0.x themselves.
   packageRules: [
     {
       description: "Python runtime deps: non-major in one PR",

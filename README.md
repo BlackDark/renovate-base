@@ -2,12 +2,13 @@
 
 The renovate base config for all of my repositories.
 
-Agent / contributor pitfalls (unknown matchers, mise depNames, Traefik
-overrides): see [`AGENTS.md`](AGENTS.md).
+Pitfalls for contributors and agents (unknown matchers, mise depNames, Traefik
+overrides): [`AGENTS.md`](AGENTS.md).
 
 ## Usage
 
-It can be used as documented at [renovate](https://docs.renovatebot.com/config-presets/#github) or in the `renovate.json5` file in this repository.
+Use it as described in the [Renovate preset docs](https://docs.renovatebot.com/config-presets/#github)
+or in this repository's `renovate.json5`.
 
 ```json5
 {
@@ -15,13 +16,13 @@ It can be used as documented at [renovate](https://docs.renovatebot.com/config-p
 }
 ```
 
-The path after `//` is required: an unnamed preset only resolves to
-`default.json` / `renovate.json`, not `default.json5`.
+The path after `//` is required: a bare preset name resolves only to
+`default.json` / `renovate.json`.
 
 ### What `default.json5` sets
 
 - GitHub Actions are SHA-pinned with full semver comments (`helpers:pinGitHubActionDigestsToSemver`)
-  so floating major tags (`# v7`) don't drift and fail `zizmor` online audits between Renovate runs.
+  so floating major tags (`# v7`) cannot drift and fail `zizmor` online audits.
 - Biome: a hosted `$schema` URL in `biome.json` is bumped together with `@biomejs/biome`
   (`customManagers:biomeVersions`). Prefer the local path
   `./node_modules/@biomejs/biome/configuration_schema.json`: it cannot drift and needs no update.
@@ -40,10 +41,10 @@ The path after `//` is required: an unnamed preset only resolves to
 - Lock file maintenance is automerged.
 - Updates Renovate automerges (patch, pin, digest, non-0.x minor, lock file maintenance) get the
   `automerge` label, for label-driven merge bots. 0.x minors and security fixes never get it.
-- `rebaseWhen: "conflicted"`: PRs are rebased only on conflicts, not on every push to main. This
+- `rebaseWhen: "conflicted"`: PRs are rebased only on conflicts, not on every push to main, which
   saves CI runs. Two updates can then merge without being tested together, and a repo that
-  requires branches to be up to date before merging cannot automerge a PR that fell behind. Such
-  a repo overrides it (see below).
+  requires up-to-date branches cannot automerge a PR that fell behind. Such a repo overrides it
+  (below).
 
 #### Repos that use a separate merge driver
 
@@ -82,8 +83,8 @@ Ruleset or branch protection with "Require branches to be up to date before merg
 ### Go projects
 
 Also extend `go.json5`. Renovate does not bump `go.mod`'s `go` directive by
-default, and mise / Docker `golang` pins are different managers — without this
-preset they drift apart (CI on `go-version-file: go.mod`, image on a newer
+default, and mise and Docker `golang` pins are different managers, so without
+this preset they drift apart (CI on `go-version-file: go.mod`, image on a newer
 `golang:` tag).
 
 ```json5
@@ -95,8 +96,9 @@ preset they drift apart (CI on `go-version-file: go.mod`, image on a newer
 }
 ```
 
-See the comments in [`go.json5`](go.json5) for the failure mode and matcher
-details (`matchDepNames` vs `matchPackageNames`).
+Direct non-major, non-0.x `require` updates are grouped into `go modules (non-major)`;
+`default.json5`'s npm depTypes do not apply to gomod. See [`go.json5`](go.json5) and
+[`AGENTS.md`](AGENTS.md) for the matcher details (`matchDepNames` vs `matchPackageNames`).
 
 The preset runs `go mod tidy` with `gomodTidyAll`, so a module that points at
 the updated one through a local `replace` (for example `cmd/foo/go.mod` with
@@ -104,6 +106,12 @@ the updated one through a local `replace` (for example `cmd/foo/go.mod` with
 Go 1.20 or later and must not be combined with `gomodMassage`. A repo's own
 `postUpdateOptions` merge with the preset's list. A CI step running
 `go mod tidy -diff` per module (Go 1.23 or later) catches any drift that remains.
+
+A Traefik Yaegi plugin module can cap its `go` directive to the Traefik line the e2e tests use with
+a repo-local `allowedVersions` on the `go` / `toolchain` directives (depTypes `golang` and
+`toolchain`). A sidecar image built from `golang:` does not need to match that line; the preset
+groups `golang:` images into `go toolchain`, so override them back into the docker groups with a
+later `packageRules` entry (see [`AGENTS.md`](AGENTS.md)).
 
 ### Rust projects
 
@@ -119,17 +127,6 @@ TOML-aware `rust-toolchain` manager; no custom regex is needed.
   ],
 }
 ```
-
-**Traefik Yaegi plugins:** `go.json5` is still useful for keeping mise/go.mod
-aligned on ordinary modules. A compiled sidecar image (`golang:` in a
-Dockerfile) does **not** need to match Traefik's Go. If you want the *plugin*
-`go.mod` directive capped to the Traefik line you e2e against, add a repo-local
-`allowedVersions` on `go`/`toolchain` — don't conflate that with the builder
-image.
-
-Go module updates (`require` directives not marked `// indirect`, non-major, not 0.x) are grouped
-into `go modules (non-major)`. The `npm` depTypes in `default.json5` do not
-apply to gomod, so without this each module got its own PR.
 
 ### Python projects
 
