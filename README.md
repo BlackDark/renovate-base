@@ -98,6 +98,13 @@ preset they drift apart (CI on `go-version-file: go.mod`, image on a newer
 See the comments in [`go.json5`](go.json5) for the failure mode and matcher
 details (`matchDepNames` vs `matchPackageNames`).
 
+The preset runs `go mod tidy` with `gomodTidyAll`, so a module that points at
+the updated one through a local `replace` (for example `cmd/foo/go.mod` with
+`replace example.com/foo => ../..`) is tidied in the same PR. `gomodTidyAll` needs
+Go 1.20 or later and must not be combined with `gomodMassage`. A repo's own
+`postUpdateOptions` merge with the preset's list. A CI step running
+`go mod tidy -diff` per module (Go 1.23 or later) catches any drift that remains.
+
 ### Rust projects
 
 Also extend `rust.json5` to require review for Cargo lock-file maintenance,
