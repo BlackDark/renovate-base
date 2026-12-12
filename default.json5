@@ -7,7 +7,7 @@
     "customManagers:githubActionsVersions",
     "customManagers:biomeVersions", // hosted biome.json $schema URL only; a local path is ignored
     "security:minimumReleaseAgeNpm", // unpublish window, hijacked releases
-    "schedule:weekly",
+    "schedule:weekends",
     ":automergeMinor",
     ":automergeDigest",
     ":prConcurrentLimitNone",
