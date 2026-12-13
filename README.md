@@ -27,6 +27,8 @@ The path after `//` is required: a bare preset name resolves only to
   (`customManagers:biomeVersions`). Prefer the local path
   `./node_modules/@biomejs/biome/configuration_schema.json`: it cannot drift and needs no update.
 - Weekend schedule (`Europe/Berlin`), non-major updates grouped and automerged; majors get their own PR.
+- Renovate itself (npm `renovate`, `ghcr.io/renovatebot/renovate`) updates once a week, early Monday
+  (`schedule:weekly`), in its own PR: it releases several times a week.
 - npm: `devDependencies` and `dependencies` non-major updates are grouped separately
   (`optionalDependencies` and `peerDependencies` are not). Docker patch / minor, digests and
   GitHub Actions each get one group. Go and Python have their own presets (below).
