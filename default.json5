@@ -112,6 +112,13 @@
       enabled: false,
     },
     {
+      description: "Renovate releases several times a week: bump it once a week, not every weekend",
+      matchPackageNames: ["renovate", "ghcr.io/renovatebot/renovate"],
+      extends: ["schedule:weekly"],
+      // Own PR: inside the devDependencies group its schedule would hold back the whole group.
+      groupName: null,
+    },
+    {
       // Last, so it beats the automerge and groups above.
       description: "0.x: minor may break, own PR, review by hand",
       matchUpdateTypes: ["minor"],
