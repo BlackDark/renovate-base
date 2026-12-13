@@ -26,7 +26,7 @@ The path after `//` is required: a bare preset name resolves only to
 - Biome: a hosted `$schema` URL in `biome.json` is bumped together with `@biomejs/biome`
   (`customManagers:biomeVersions`). Prefer the local path
   `./node_modules/@biomejs/biome/configuration_schema.json`: it cannot drift and needs no update.
-- Weekly schedule, non-major updates grouped and automerged; majors get their own PR.
+- Weekend schedule (`Europe/Berlin`), non-major updates grouped and automerged; majors get their own PR.
 - npm: `devDependencies` and `dependencies` non-major updates are grouped separately
   (`optionalDependencies` and `peerDependencies` are not). Docker patch / minor, digests and
   GitHub Actions each get one group. Go and Python have their own presets (below).
