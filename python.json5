@@ -2,7 +2,8 @@
   $schema: "https://docs.renovatebot.com/renovate-schema.json",
   // Opt-in preset for pyproject.toml repos (uv, pdm, hatch, poetry's PEP 621 mode).
   // default.json5 groups by npm depTypes; the pep621 manager names them differently.
-  // These rules come after default.json5's, so they exclude 0.x themselves.
+  // These rules come after default.json5's: runtime and dev rules exclude all 0.x, while the
+  // last rule splits 0.x minors back out of the linters/formatters group.
   packageRules: [
     {
       description: "Python runtime deps: non-major in one PR",
@@ -26,6 +27,39 @@
       matchCurrentVersion: "!/^v?0\\./",
       groupName: "python dev dependencies (non-major)",
       groupSlug: "python-dev-dependencies-non-major",
+    },
+    {
+      description: "Python linters and formatters: own non-major group so style or rule changes do not block other dev deps",
+      matchManagers: ["pep621"],
+      matchDepTypes: [
+        "dependency-groups",
+        "tool.uv.dev-dependencies",
+        "tool.pdm.dev-dependencies",
+      ],
+      matchUpdateTypes: ["minor", "patch"],
+      matchPackageNames: [
+        "ruff",
+        "black",
+        "isort",
+        "flake8",
+        "flake8-*",
+        "pep8-naming",
+        "pylint",
+        "autopep8",
+        "yapf",
+      ],
+      groupName: "python linters and formatters (non-major)",
+      groupSlug: "python-linters-and-formatters-non-major",
+    },
+    {
+      // Last, so it beats the linters/formatters group above and matches default.json5's
+      // 0.x handling: 0.x patches (such as ruff) stay grouped while 0.x minors stay separate.
+      description: "Python 0.x: minor may break, own PR, review by hand",
+      matchManagers: ["pep621"],
+      matchUpdateTypes: ["minor"],
+      matchCurrentVersion: "/^v?0\\./",
+      groupName: null,
+      automerge: false,
     },
   ],
 }

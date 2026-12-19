@@ -141,10 +141,13 @@ TOML-aware `rust-toolchain` manager; no custom regex is needed.
 
 Also extend `python.json5` for `pyproject.toml` repos (uv, pdm, hatch). The pep621 manager uses
 other depTypes than npm, so `default.json5` groups nothing there. Runtime deps
-(`project.dependencies`, `project.optional-dependencies`) and dev deps (`dependency-groups`,
-`tool.uv.dev-dependencies`, `tool.pdm.dev-dependencies`) get one non-major PR each; 0.x stays
-separate. A dependency with a `[tool.uv.sources]` entry gets the depType `tool.uv.sources`, which
-neither rule matches, so it is not grouped.
+(`project.dependencies`, `project.optional-dependencies`), dev deps (`dependency-groups`,
+`tool.uv.dev-dependencies`, `tool.pdm.dev-dependencies`), and linters/formatters (`ruff`, `black`,
+`isort`, `flake8` and plugins, `pylint`, `autopep8`, `yapf`) get one non-major PR each; 0.x minors
+stay separate while 0.x linter/formatter patches (such as `ruff`) stay grouped. Tools pinned outside
+`pyproject.toml` (such as `ruff-pre-commit`) are not grouped. A dependency with a
+`[tool.uv.sources]` entry gets the depType `tool.uv.sources`, which none of the grouping rules
+match, so it is not grouped.
 
 ```json5
 {
