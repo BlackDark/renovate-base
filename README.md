@@ -29,9 +29,13 @@ The path after `//` is required: a bare preset name resolves only to
 - Weekend schedule (`Europe/Berlin`), non-major updates grouped and automerged; majors get their own PR.
 - Renovate itself (npm `renovate`, `ghcr.io/renovatebot/renovate`) updates once a week, early Monday
   (`schedule:weekly`), in its own PR: it releases several times a week.
-- npm: `devDependencies` and `dependencies` non-major updates are grouped separately
-  (`optionalDependencies` and `peerDependencies` are not). Docker patch / minor, digests and
-  GitHub Actions each get one group. Go and Python have their own presets (below).
+- npm: `devDependencies`, `dependencies`, and JS/TS linters/formatters (Biome, Prettier, ESLint,
+  oxfmt, oxlint, dprint, Stylelint and their plugins/configs) each get their own non-major group
+  (`optionalDependencies` and `peerDependencies` are not grouped). A hosted `biome.json` `$schema`
+  URL joins the same linters/formatters group so it updates alongside `@biomejs/biome`. Splitting
+  linters and formatters keeps formatting or rule tweaks from blocking other `devDependencies`.
+  Docker patch / minor, digests and GitHub Actions each get one group. Go and Python have their
+  own presets (below).
 - `engines` ranges (for example `>=22.19`) stay ranges in repos that extend `:pinVersions`
   (`rangeStrategy: "auto"` overrides its `pin`). A range changes only when a new version falls
   outside it, and a compound range such as `^20 || ^22` is widened, not replaced.

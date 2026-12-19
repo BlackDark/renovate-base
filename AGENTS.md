@@ -16,6 +16,10 @@ resolves only `default.json` / `renovate.json`, so Renovate stops the repo.
 
 `default.json5` is language-agnostic; `go.json5`, `python.json5` and `rust.json5` are opt-in.
 
+Repo-local catch-all `devDependencies` or "all patches" rules run after `default.json5` and will
+override `linters and formatters (non-major)` (last matching `groupName` wins) unless they
+exclude those packages.
+
 ## Go preset pitfalls
 
 - packageRules keys: Renovate aborts the whole repo on an unknown key. `matchGroupNames` does not
