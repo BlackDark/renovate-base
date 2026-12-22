@@ -45,5 +45,27 @@
       groupName: "go modules (non-major)",
       groupSlug: "go-modules-non-major",
     },
+    {
+      // Last, so it beats default.json5's 0.x `groupName: null`, which leaves every k8s.io module
+      // in its own PR. api, apimachinery, client-go and controller-runtime only build together.
+      // Minor and patch stay separate groups: labels merge across a group, so one patch would put
+      // `automerge` on the 0.x minors. v1+ modules stay in go modules (non-major).
+      description: "Kubernetes 0.x modules: minors in one PR",
+      matchManagers: ["gomod"],
+      matchPackageNames: ["k8s.io/{/,}**", "sigs.k8s.io/{/,}**"],
+      matchUpdateTypes: ["minor"],
+      matchCurrentVersion: "/^v?0\\./",
+      groupName: "kubernetes dependencies",
+      groupSlug: "kubernetes-dependencies",
+    },
+    {
+      description: "Kubernetes 0.x modules: patches in one PR",
+      matchManagers: ["gomod"],
+      matchPackageNames: ["k8s.io/{/,}**", "sigs.k8s.io/{/,}**"],
+      matchUpdateTypes: ["patch"],
+      matchCurrentVersion: "/^v?0\\./",
+      groupName: "kubernetes dependencies (patch)",
+      groupSlug: "kubernetes-dependencies-patch",
+    },
   ],
 }
