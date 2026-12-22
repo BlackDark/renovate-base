@@ -37,6 +37,9 @@
     // Applied through `force`, which replaces rather than merges: this clears the automerge
     // label that the packageRules below add.
     addLabels: [],
+    // Beats the `refactor` type that packageRules give runtime deps: release-please configs hide
+    // `refactor`, and a hidden type triggers no release.
+    semanticCommitType: "fix",
   },
   labels: ["dependencies"],
   // Autodetection is unreliable; every repo uses Conventional Commits.

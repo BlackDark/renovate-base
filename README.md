@@ -47,6 +47,9 @@ The path after `//` is required: a bare preset name resolves only to
 - Security fixes (Dependabot alerts and OSV) come at any time, after one day, never automerged,
   labelled `security`. A release without a publication timestamp (many Docker tags on GHCR, Quay
   or ECR) is not delayed.
+- Security fixes are committed as `fix(deps): … [SECURITY]`, so release-please proposes a release for
+  them. Other updates of `dependencies` are `refactor(deps)`: they trigger one only where the repo's
+  release-please config shows `refactor`.
 - Lock file maintenance is automerged.
 - Updates Renovate automerges (patch, pin, digest, non-0.x minor, lock file maintenance) get the
   `automerge` label, for label-driven merge bots. 0.x minors and security fixes never get it.
