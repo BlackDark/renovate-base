@@ -106,7 +106,12 @@ this preset they drift apart (CI on `go-version-file: go.mod`, image on a newer
 ```
 
 Direct non-major, non-0.x `require` updates are grouped into `go modules (non-major)`;
-`default.json5`'s npm depTypes do not apply to gomod. See [`go.json5`](go.json5) and
+`default.json5`'s npm depTypes do not apply to gomod.
+
+0.x `k8s.io` and `sigs.k8s.io` modules are grouped into `kubernetes dependencies` (minor) and
+`kubernetes dependencies (patch)`, because they only build together. A module with no compatible
+release yet, often `controller-runtime` after a new Kubernetes minor, is left out of the PR, which
+then fails to build until that release joins it. See [`go.json5`](go.json5) and
 [`AGENTS.md`](AGENTS.md) for the matcher details (`matchDepNames` vs `matchPackageNames`).
 
 The preset runs `go mod tidy` with `gomodTidyAll`, so a module that points at
