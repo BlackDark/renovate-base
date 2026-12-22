@@ -34,8 +34,8 @@ The path after `//` is required: a bare preset name resolves only to
   (`optionalDependencies` and `peerDependencies` are not grouped). A hosted `biome.json` `$schema`
   URL joins the same linters/formatters group so it updates alongside `@biomejs/biome`. Splitting
   linters and formatters keeps formatting or rule tweaks from blocking other `devDependencies`.
-  Docker patch / minor, digests and GitHub Actions each get one group. Go and Python have their
-  own presets (below).
+  Docker patch / minor, digests and GitHub Actions each get one group. Go, Rust and Python have
+  their own presets (below).
 - `engines` ranges (for example `>=22.19`) stay ranges in repos that extend `:pinVersions`
   (`rangeStrategy: "auto"` overrides its `pin`). A range changes only when a new version falls
   outside it, and a compound range such as `^20 || ^22` is widened, not replaced.
@@ -124,8 +124,11 @@ later `packageRules` entry (see [`AGENTS.md`](AGENTS.md)).
 
 ### Rust projects
 
-Also extend `rust.json5` to require review for Cargo lock-file maintenance,
-which can include 0.x minor updates. Toolchain channels use Renovate's built-in
+Also extend `rust.json5`. Non-major crate updates (`dependencies`, `dev-dependencies`,
+`build-dependencies`, `workspace.dependencies`) are grouped into `rust crates (non-major)`; 0.x
+minors stay separate. Without the preset, crates under `dependencies` land in the npm
+`dependencies (non-major)` group and all others get one PR each. Cargo lock-file maintenance needs
+review, because it can include 0.x minor updates. Toolchain channels use Renovate's built-in
 TOML-aware `rust-toolchain` manager; no custom regex is needed.
 
 ```json5

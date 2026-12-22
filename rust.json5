@@ -1,7 +1,31 @@
 {
   $schema: "https://docs.renovatebot.com/renovate-schema.json",
   // Opt-in preset for Rust repos.
+  // These rules come after default.json5's, so the 0.x split is repeated last.
   packageRules: [
+    {
+      // One group for all depTypes: a crate often sits in both dependencies and dev-dependencies,
+      // and split groups would bump it in two PRs that conflict in Cargo.lock.
+      description: "Rust crates: non-major in one PR, apart from npm dependencies",
+      matchManagers: ["cargo"],
+      matchDepTypes: [
+        "dependencies",
+        "dev-dependencies",
+        "build-dependencies",
+        "workspace.dependencies",
+      ],
+      matchUpdateTypes: ["minor", "patch"],
+      groupName: "rust crates (non-major)",
+      groupSlug: "rust-crates-non-major",
+    },
+    {
+      description: "Rust 0.x: minor may break, own PR, review by hand",
+      matchManagers: ["cargo"],
+      matchUpdateTypes: ["minor"],
+      matchCurrentVersion: "/^v?0\\./",
+      groupName: null,
+      automerge: false,
+    },
     {
       description: "Cargo lock maintenance may include 0.x minors; review by hand",
       matchManagers: ["cargo"],
