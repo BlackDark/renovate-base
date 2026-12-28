@@ -42,8 +42,6 @@ The path after `//` is required: a bare preset name resolves only to
 - 0.x minors get their own PR and are not automerged (a minor may break).
 - npm releases wait 3 days (`security:minimumReleaseAgeNpm`). Packages under `hashicorp/` (Terraform
   providers, GitHub Actions, Docker images) wait 7 days.
-- HashiCorp updates are frozen until HashiCorp confirms remediation of the 2026-12-05 release-key
-  theft. Remove the "Temporary freeze" rule in `default.json5` then.
 - Security fixes (Dependabot alerts and OSV) come at any time, after one day, never automerged,
   labelled `security`. A release without a publication timestamp (many Docker tags on GHCR, Quay
   or ECR) is not delayed.

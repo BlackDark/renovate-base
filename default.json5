@@ -155,13 +155,6 @@
       minimumReleaseAge: "7 days",
     },
     {
-      // Aikido, 2026-12-07: release signing keys stolen 2026-12-05. Delete once HashiCorp confirms
-      // remediation. Also suppresses security-update PRs for these packages.
-      description: "Temporary freeze: no HashiCorp updates",
-      matchPackageNames: ["hashicorp/**", "docker.io/hashicorp/**"],
-      enabled: false,
-    },
-    {
       description: "Renovate releases several times a week: bump it once a week, not every weekend",
       matchPackageNames: ["renovate", "ghcr.io/renovatebot/renovate"],
       extends: ["schedule:weekly"],
