@@ -150,16 +150,9 @@
       addLabels: ["automerge"],
     },
     {
-      description: "HashiCorp releases wait 7 days: a hijacked release is usually caught within days",
+      description: "HashiCorp releases wait 3 days: a hijacked release is usually caught within days",
       matchPackageNames: ["hashicorp/**", "docker.io/hashicorp/**"],
-      minimumReleaseAge: "7 days",
-    },
-    {
-      // Aikido, 2026-12-07: release signing keys stolen 2026-12-05. Delete once HashiCorp confirms
-      // remediation. Also suppresses security-update PRs for these packages.
-      description: "Temporary freeze: no HashiCorp updates",
-      matchPackageNames: ["hashicorp/**", "docker.io/hashicorp/**"],
-      enabled: false,
+      minimumReleaseAge: "3 days",
     },
     {
       description: "Renovate releases several times a week: bump it once a week, not every weekend",
